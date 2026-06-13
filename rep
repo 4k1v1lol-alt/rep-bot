@@ -1,0 +1,40 @@
+import os
+import discord
+from discord.ext import commands
+
+TOKEN = os.getenv("MTUxNTQ0NzI0ODg3MDE4MzA3Mg.GagltJ.AvKp_p2FOAXZc3H063EIQ_anGfUvXPyZmcgT8E")
+VANITY = "/malu"
+CHANNEL_ID = 1515448840063287489
+
+intents = discord.Intents.default()
+intents.members = True
+intents.presences = True
+
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+seen = set()
+
+@bot.event
+async def on_ready():
+    print(f"Logged in as {bot.user}")
+
+@bot.event
+async def on_presence_update(before, after):
+    status = None
+
+    for activity in after.activities:
+        if isinstance(activity, discord.CustomActivity):
+            status = activity.name
+            break
+
+    if not status:
+        return
+
+    if VANITY.lower() in status.lower() and after.id not in seen:
+        seen.add(after.id)
+
+        channel = bot.get_channel(CHANNEL_ID)
+        if channel:
+            await channel.send(f"🎉 {after.mention} is repping the server!")
+
+bot.run(TOKEN)
